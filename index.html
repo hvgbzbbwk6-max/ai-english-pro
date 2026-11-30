@@ -1,1 +1,303 @@
+<!DOCTYPE html>
 
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>BLUE - AI ENGLISH PRO</title>
+
+<style>
+
+body {
+
+  background: #071a35;
+
+  color: white;
+
+  font-family: Arial, sans-serif;
+
+  text-align: center;
+
+  padding: 20px;
+
+}
+
+.logo {
+
+  font-size: 65px;
+
+  margin: 20px;
+
+}
+
+h1 {
+
+  color: #38bdf8;
+
+}
+
+.panel {
+
+  background: #142e50;
+
+  padding: 20px;
+
+  border-radius: 20px;
+
+  margin: 15px 0;
+
+}
+
+button {
+
+  background: #007aff;
+
+  color: white;
+
+  border: none;
+
+  padding: 16px;
+
+  border-radius: 14px;
+
+  font-size: 17px;
+
+  width: 100%;
+
+  margin: 6px 0;
+
+}
+
+textarea {
+
+  width: 95%;
+
+  height: 90px;
+
+  border-radius: 12px;
+
+  padding: 8px;
+
+  font-size: 18px;
+
+}
+
+#blue {
+
+  font-size: 22px;
+
+  color: #7dd3fc;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="logo">🔵</div>
+
+<h1>BLUE</h1>
+
+<h2>AI ENGLISH PRO</h2>
+
+<p>Tu profesor personal de inglés</p>
+
+<div class="panel">
+
+<p id="blue">Hello! Welcome to BLUE.</p>
+
+<p id="traduccion">¡Hola! Bienvenido a BLUE.</p>
+
+<button onclick="escuchar()">🔊 Escuchar a BLUE</button>
+
+<button onclick="leccion()">📚 Nueva lección</button>
+
+</div>
+
+<div class="panel">
+
+<h3>Practica tu inglés</h3>
+
+<textarea id="texto" placeholder="Escribe en inglés..."></textarea>
+
+<button onclick="hablar()">🎤 Hablar en inglés</button>
+
+<button onclick="pronunciar()">🔊 Escuchar mi frase</button>
+
+<button onclick="comprobar()">✓ Comprobar respuesta</button>
+
+<p id="resultado"></p>
+
+</div>
+
+<p>BLUE · ENGLISH PRO</p>
+
+<script>
+
+const frases = [
+
+["Good morning!", "¡Buenos días!"],
+
+["How are you today?", "¿Cómo estás hoy?"],
+
+["Where are you from?", "¿De dónde eres?"],
+
+["I would like a coffee.", "Me gustaría un café."],
+
+["How much does it cost?", "¿Cuánto cuesta?"],
+
+["Can you help me?", "¿Puedes ayudarme?"],
+
+["Nice to meet you.", "Encantado de conocerte."],
+
+["I am learning English.", "Estoy aprendiendo inglés."],
+
+["Where is the hotel?", "¿Dónde está el hotel?"],
+
+["Have a nice day!", "¡Que tengas un buen día!"]
+
+];
+
+let indice = -1;
+
+function voz(texto) {
+
+  if (!("speechSynthesis" in window)) {
+
+    alert("La voz no está disponible.");
+
+    return;
+
+  }
+
+  speechSynthesis.cancel();
+
+  const mensaje = new SpeechSynthesisUtterance(texto);
+
+  mensaje.lang = "en-GB";
+
+  mensaje.rate = 0.85;
+
+  speechSynthesis.speak(mensaje);
+
+}
+
+function escuchar() {
+
+  voz(document.getElementById("blue").textContent);
+
+}
+
+function leccion() {
+
+  indice = (indice + 1) % frases.length;
+
+  document.getElementById("blue").textContent =
+
+    frases[indice][0];
+
+  document.getElementById("traduccion").textContent =
+
+    frases[indice][1];
+
+  document.getElementById("texto").value = "";
+
+  document.getElementById("resultado").textContent = "";
+
+  escuchar();
+
+}
+
+function pronunciar() {
+
+  const texto = document.getElementById("texto").value;
+
+  if (texto.trim()) voz(texto);
+
+}
+
+function hablar() {
+
+  const Recognition =
+
+    window.SpeechRecognition ||
+
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+
+    alert("Utiliza el micrófono del teclado de tu iPhone.");
+
+    return;
+
+  }
+
+  const micro = new Recognition();
+
+  micro.lang = "en-GB";
+
+  micro.onresult = function(event) {
+
+    document.getElementById("texto").value =
+
+      event.results[0][0].transcript;
+
+  };
+
+  micro.onerror = function() {
+
+    alert("Comprueba el permiso del micrófono.");
+
+  };
+
+  micro.start();
+
+}
+
+function normalizar(texto) {
+
+  return texto.toLowerCase()
+
+    .replace(/[^a-z0-9 ]/g, "")
+
+    .trim()
+
+    .replace(/\s+/g, " ");
+
+}
+
+function comprobar() {
+
+  const texto = document.getElementById("texto").value;
+
+  const original = document.getElementById("blue").textContent;
+
+  if (normalizar(texto) === normalizar(original)) {
+
+    document.getElementById("resultado").textContent =
+
+      "🏆 Excellent! Very good!";
+
+    voz("Excellent! Very good!");
+
+  } else {
+
+    document.getElementById("resultado").textContent =
+
+      "Inténtalo de nuevo: " + original;
+
+  }
+
+}
+
+</script>
+
+</body>
+
+</html>
