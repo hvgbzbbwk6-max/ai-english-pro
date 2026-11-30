@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BLUE - English Tutor</title>
+
+<style>
+
+* {
+
+  box-sizing: border-box;
+
+}
+
+body {
+
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  background: #eaf6ff;
+
+  color: #16324f;
+
+  text-align: center;
+
+}
+
+header {
+
+  background: #0866d9;
+
+  color: white;
+
+  padding: 22px;
+
+}
+
+h1 {
+
+  margin: 0;
+
+  font-size: 38px;
+
+}
+
+.parrot {
+
+  font-size: 95px;
+
+  margin: 15px;
+
+}
+
+.card {
+
+  background: white;
+
+  margin: 15px auto;
+
+  padding: 22px;
+
+  border-radius: 20px;
+
+  max-width: 450px;
+
+  width: 92%;
+
+  box-shadow: 0 5px 20px #00000015;
+
+}
+
+button {
+
+  background: #0866d9;
+
+  color: white;
+
+  border: none;
+
+  border-radius: 12px;
+
+  padding: 15px;
+
+  margin: 6px 0;
+
+  width: 100%;
+
+  font-size: 17px;
+
+  cursor: pointer;
+
+}
+
+button.green {
+
+  background: #169b62;
+
+}
+
+input, select {
+
+  width: 100%;
+
+  padding: 14px;
+
+  font-size: 17px;
+
+  border: 1px solid #b8cde0;
+
+  border-radius: 10px;
+
+  margin: 8px 0;
+
+}
+
+#question {
+
+  font-size: 25px;
+
+  font-weight: bold;
+
+}
+
+#result {
+
+  font-size: 18px;
+
+  font-weight: bold;
+
+  min-height: 25px;
+
+}
+
+footer {
+
+  padding: 20px;
+
+  font-size: 13px;
+
+  color: #55718a;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <h1>BLUE</h1>
+
+  <p>YOUR PERSONAL ENGLISH TUTOR</p>
+
+</header>
+
+<div class="parrot">🦜</div>
+
+<h2>Hello! I'm Blue!</h2>
+
+<p>¡Aprende inglés conmigo!</p>
+
+<div class="card">
+
+<h3>Tu nivel de inglés</h3>
+
+<select id="level" onchange="newLesson()">
+
+  <option value="basic">Principiante - A1</option>
+
+  <option value="medium">Intermedio - A2/B1</option>
+
+  <option value="advanced">Avanzado - B2</option>
+
+</select>
+
+<h3>Traduce al inglés</h3>
+
+<p id="question"></p>
+
+<input id="answer"
+
+placeholder="Escribe tu respuesta"
+
+autocomplete="off"
+
+autocorrect="off"
+
+spellcheck="false">
+
+<button class="green" onclick="checkAnswer()">
+
+  Comprobar respuesta
+
+</button>
+
+<button onclick="listen()">
+
+  🔊 Escuchar en inglés
+
+</button>
+
+<button onclick="microphone()">
+
+  🎤 Practicar hablando
+
+</button>
+
+<button onclick="newLesson()">
+
+  Siguiente ejercicio
+
+</button>
+
+<p id="result" aria-live="polite"></p>
+
+</div>
+
+<div class="card">
+
+  <h2>📊 Mi progreso</h2>
+
+  <p>Aciertos: <strong id="score">0</strong></p>
+
+  <p>Intentos: <strong id="attempts">0</strong></p>
+
+  <p>Precisión: <strong id="accuracy">0%</strong></p>
+
+  <button onclick="resetProgress()">
+
+    Reiniciar progreso
+
+  </button>
+
+</div>
+
+<footer>
+
+  BLUE ENGLISH TUTOR · VERSION 1.0
+
+</footer>
+
+<script>
+
+const lessons = {
+
+  basic: [
+
+    ["Buenos días", "Good morning"],
+
+    ["Buenas noches", "Good night"],
+
+    ["Muchas gracias", "Thank you very much"],
+
+    ["¿Cómo estás?", "How are you"],
+
+    ["Necesito ayuda", "I need help"],
+
+    ["Quiero agua", "I want water"],
+
+    ["Tengo hambre", "I am hungry"],
+
+    ["Estoy cansado", "I am tired"],
+
+    ["Hasta mañana", "See you tomorrow"],
+
+    ["¿Dónde está el hotel?", "Where is the hotel"]
+
+  ],
+
+  medium: [
+
+    ["Me gustaría un café", "I would like a coffee"],
+
+    ["Estoy aprendiendo inglés", "I am learning English"],
+
+    ["¿Puedes ayudarme?", "Can you help me"],
+
+    ["No entiendo la pregunta", "I do not understand the question"],
+
+    ["Mañana voy a trabajar", "I am going to work tomorrow"],
+
+    ["He perdido mi teléfono", "I have lost my phone"],
+
+    ["¿Cuánto cuesta?", "How much does it cost"],
+
+    ["Estoy buscando un restaurante", "I am looking for a restaurant"]
+
+  ],
+
+  advanced: [
+
+    ["Si tuviera tiempo, viajaría más", "If I had time I would travel more"],
+
+    ["Deberías haberme llamado", "You should have called me"],
+
+    ["Estoy acostumbrado a trabajar desde casa", "I am used to working from home"],
+
+    ["Espero que todo salga bien", "I hope everything goes well"],
+
+    ["Me gustaría mejorar mi pronunciación", "I would like to improve my pronunciation"],
+
+    ["No habría sido posible sin tu ayuda", "It would not have been possible without your help"]
+
+  ]
+
+};
+
+let current = null;
+
+let completed = false;
+
+let score = Number(
+
+  localStorage.getItem("blueScore") || 0
+
+);
+
+let attempts = Number(
+
+  localStorage.getItem("blueAttempts") || 0
+
+);
+
+function normalize(text) {
+
+  return text.toLowerCase()
+
+    .replace(/[.,!?;:]/g, "")
+
+    .replace(/\s+/g, " ")
+
+    .trim();
+
+}
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) {
+
+    document.getElementById("result").textContent =
+
+      "La voz no está disponible en este navegador.";
+
+    return;
+
+  }
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+
+  voice.lang = "en-GB";
+
+  voice.rate = 0.85;
+
+  speechSynthesis.speak(voice);
+
+}
+
+function newLesson() {
+
+  const level = document.getElementById("level").value;
+
+  const list = lessons[level];
+
+  const available = list.filter(item => item !== current);
+
+  current = available[
+
+    Math.floor(Math.random() * available.length)
+
+  ];
+
+  completed = false;
+
+  document.getElementById("question").textContent = current[0];
+
+  document.getElementById("answer").value = "";
+
+  document.getElementById("result").textContent = "";
+
+}
+
+function checkAnswer() {
+
+  if (completed) return;
+
+  const answer = document.getElementById("answer").value;
+
+  if (!answer.trim()) {
+
+    document.getElementById("result").textContent =
+
+      "Escribe o pronuncia una respuesta.";
+
+    return;
+
+  }
+
+  attempts++;
+
+  const result = document.getElementById("result");
+
+  if (normalize(answer) === normalize(current[1])) {
+
+    score++;
+
+    completed = true;
+
+    result.style.color = "green";
+
+    result.textContent = "Excellent! ¡Muy bien!";
+
+    speak("Excellent! Well done!");
+
+  } else {
+
+    completed = true;
+
+    result.style.color = "#c05a00";
+
+    result.textContent =
+
+      "Respuesta esperada: " + current[1];
+
+    speak(current[1]);
+
+  }
+
+  saveProgress();
+
+}
+
+function listen() {
+
+  speak(current[1]);
+
+}
+
+function microphone() {
+
+  const Recognition =
+
+    window.SpeechRecognition ||
+
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+
+    document.getElementById("result").textContent =
+
+      "Micrófono no disponible. Puedes escribir la respuesta.";
+
+    return;
+
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = "en-GB";
+
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+
+    document.getElementById("answer").value =
+
+      event.results[0][0].transcript;
+
+    checkAnswer();
+
+  };
+
+  recognition.onerror = function() {
+
+    document.getElementById("result").textContent =
+
+      "No se pudo utilizar el micrófono.";
+
+  };
+
+  try {
+
+    recognition.start();
+
+  } catch (error) {
+
+    document.getElementById("result").textContent =
+
+      "No se pudo iniciar el reconocimiento de voz.";
+
+  }
+
+}
+
+function saveProgress() {
+
+  localStorage.setItem("blueScore", score);
+
+  localStorage.setItem("blueAttempts", attempts);
+
+  updateProgress();
+
+}
+
+function updateProgress() {
+
+  document.getElementById("score").textContent = score;
+
+  document.getElementById("attempts").textContent = attempts;
+
+  const accuracy = attempts
+
+    ? Math.round(score / attempts * 100)
+
+    : 0;
+
+  document.getElementById("accuracy").textContent =
+
+    accuracy + "%";
+
+}
+
+function resetProgress() {
+
+  if (!confirm("¿Quieres reiniciar tu progreso?")) return;
+
+  score = 0;
+
+  attempts = 0;
+
+  saveProgress();
+
+  newLesson();
+
+}
+
+updateProgress();
+
+newLesson();
+
+</script>
+
+</body>
+
+</html>
